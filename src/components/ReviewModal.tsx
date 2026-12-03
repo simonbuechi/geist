@@ -5,9 +5,9 @@ import { useLanguage } from '../context/LanguageContext';
 import { useGoals } from '../context/GoalsContext';
 import { formatWeekRange, parseWeekId, getNextWeekId } from '../utils/dateUtils';
 import { CategoryIcon } from './CategoryIcon';
-import { RoughBackground } from './RoughBackground';
+import { RoughDivider } from './RoughDivider';
+import { RoughBorder } from './RoughBorder';
 import { RoughButton } from './RoughButton';
-import { RoughHoverBorder } from './RoughHoverBorder';
 import { IconButton } from './IconButton';
 
 interface ReviewModalProps {
@@ -44,6 +44,15 @@ export const ReviewModal: React.FC<ReviewModalProps> = ({ isOpen, onClose, onCom
       setCarryOverIds([]);
     }
   }, [isOpen, currentWeekPlan]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
@@ -98,22 +107,22 @@ export const ReviewModal: React.FC<ReviewModalProps> = ({ isOpen, onClose, onCom
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-[#332B25]/50 backdrop-blur-xs animate-fade-in">
-      <div className="relative w-full max-w-2xl bg-[#FCF9F4] dark:bg-[#221F1D] rounded-t-2xl sm:rounded-2xl border border-[#8C7E72]/25 dark:border-[#7A6F66]/25 shadow-notebook h-[92vh] sm:h-auto sm:max-h-[88vh] flex flex-col overflow-hidden animate-slide-up sm:animate-scale-in">
+    <div
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-[#332B25]/45 backdrop-blur-xs animate-fade-in"
+    >
+      <div className="relative w-full max-w-2xl bg-[#FCF9F4] rounded-t-2xl sm:rounded-2xl shadow-pencil-lg h-[92dvh] sm:h-auto sm:max-h-[88dvh] flex flex-col overflow-hidden animate-slide-up sm:animate-scale-in">
         
-        {/* Mobile Drag / Sheet Handle Indicator */}
-        <div className="sm:hidden pt-2.5 pb-1 bg-[#F3EDE2] dark:bg-[#221F1D] flex justify-center shrink-0">
-          <div className="w-10 h-1 bg-[#8C7E72]/35 rounded-full" />
-        </div>
-
         {/* Header */}
-        <div className="relative px-4 py-3.5 sm:px-6 sm:py-4 flex items-center justify-between shrink-0 border-b border-[#8C7E72]/20 dark:border-[#7A6F66]/20 bg-[#F3EDE2]/75 dark:bg-[#2A2521]/75">
+        <div className="relative px-4 py-3.5 sm:px-6 sm:py-4 flex items-center justify-between shrink-0 bg-[#F7F1E7]/75">
           <div className="relative z-10 flex items-center gap-3">
             <div>
-              <h3 className="text-xl sm:text-2xl font-hand font-bold tracking-wide bg-gradient-to-r from-[#9123A6] to-[#D7195F] bg-clip-text text-transparent leading-[1.7] py-0.5">
+              <h3 className="text-xl sm:text-2xl font-hand font-bold tracking-wide text-[#3B322C] leading-[1.7] py-0.5">
                 {t.reviewModal.title}
               </h3>
-              <p className="text-xs text-[#7A6F66] dark:text-[#A3968B] font-serif italic">
+              <p className="text-xs text-[#7A6F66] font-sans">
                 {t.week} {weekNumber} • {formatWeekRange(startDate, endDate, language)}
               </p>
             </div>
@@ -130,80 +139,69 @@ export const ReviewModal: React.FC<ReviewModalProps> = ({ isOpen, onClose, onCom
           </IconButton>
         </div>
 
+        <RoughDivider color="#7A6A5E" opacity={0.24} seed={301} />
+
         {/* Content Body */}
         <form onSubmit={handleSubmit} className="flex-1 flex flex-col min-h-0 overflow-hidden">
-            <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5 overscroll-contain">
-              <p className="text-sm sm:text-base text-[#7A6F66] dark:text-[#A3968B] italic font-serif">
-                {t.reviewModal.description}
-              </p>
+          <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5 overscroll-contain">
+            <p className="text-sm sm:text-base text-[#7A6F66] font-sans">
+              {t.reviewModal.description}
+            </p>
 
-              {/* Section 1: Evaluate Goals */}
-              <div className="space-y-3">
-                <h4 className="text-xs font-bold text-[#7A6F66] dark:text-[#A3968B] font-sans">
-                  {t.reviewModal.step1Title}
-                </h4>
+            {/* Section 1: Evaluate Goals */}
+            <div className="space-y-3">
+              <h4 className="text-xs font-bold text-[#7A6F66] font-sans">
+                {t.reviewModal.step1Title}
+              </h4>
 
-                {currentWeekPlan.goals.length === 0 ? (
-                  <div className="p-5 bg-[#F3EDE2]/60 dark:bg-[#191614]/60 rounded-xl border border-dashed border-[#8C7E72]/40 text-[#7A6F66] text-base text-center font-hand">
-                    Für diese Woche wurden keine Ziele hinterlegt.
-                  </div>
-                ) : (
-                  <div className="space-y-3">
-                    {currentWeekPlan.goals.map((goal) => {
-                      const currentEval = evaluations[goal.id] || { status: 'good', comment: '' };
-                      const isCarried = carryOverIds.includes(goal.id);
+              {currentWeekPlan.goals.length === 0 ? (
+                <div className="p-5 bg-[#F3EDE2]/60 rounded-xl border border-dashed border-[#8C7E72]/35 text-[#7A6F66] text-base text-center font-hand">
+                  Für diese Woche wurden keine Ziele hinterlegt.
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  {currentWeekPlan.goals.map((goal, idx) => {
+                    const currentEval = evaluations[goal.id] || { status: 'good', comment: '' };
+                    const isCarried = carryOverIds.includes(goal.id);
 
-                      return (
-                        <div
-                          key={goal.id}
-                          className="relative p-3.5 sm:p-4 bg-[#FCF9F4] dark:bg-[#282421] rounded-xl border border-[#8C7E72]/20 dark:border-[#7A6F66]/20 flex flex-col gap-2.5 overflow-visible"
-                        >
+                    return (
+                      <div key={goal.id} className="space-y-3">
+                        <div className="relative flex flex-col gap-2.5 overflow-visible">
                           {/* Goal Item Description */}
                           <div className="relative z-10 flex items-center gap-2.5">
                             <span className="shrink-0 flex items-center justify-center">
                               {getCategoryIcon(goal.category, currentEval.status)}
                             </span>
-                            <span className="text-sm font-serif text-[#332B25] dark:text-[#EAE2D9] flex-1 leading-relaxed">
+                            <span className="text-sm font-sans text-[#332B25] flex-1 leading-relaxed">
                               {goal.description}
                             </span>
                           </div>
 
-                          {/* Status Radio Buttons (Good / Partly / Poor) */}
+                          {/* Status Radio Buttons (Good / Partly / Poor) — rectangular rough-border buttons */}
                           <div className="relative z-10 flex flex-wrap items-center gap-2">
                             <button
                               type="button"
                               onClick={() => handleStatusChange(goal.id, 'good')}
                               onMouseEnter={() => setHoveredEvalButton(`${goal.id}-good`)}
                               onMouseLeave={() => setHoveredEvalButton(null)}
-                              className={`group relative py-1 px-2.5 sm:px-3 rounded-full border-0 text-2xs sm:text-xs font-sans font-medium inline-flex items-center justify-center gap-1.5 min-h-[28px] overflow-visible ${
+                              className={`group relative py-1.5 px-3 rounded-none border-0 text-xs font-sans font-semibold inline-flex items-center justify-center gap-1.5 min-h-[38px] sm:min-h-[32px] transition-colors duration-150 active:opacity-85 overflow-visible ${
                                 currentEval.status === 'good'
-                                  ? 'text-[#3A5E3D] dark:text-[#A3C9A8]'
-                                  : 'bg-[#F3EDE2]/70 dark:bg-[#201D1B] text-[#7A6F66] dark:text-[#A3968B]'
+                                  ? 'bg-[#1F7A3A] text-white'
+                                  : 'bg-[#F3EDE2]/80 hover:bg-[#E7F3EA] text-[#5C524B]'
                               }`}
                             >
-                              {currentEval.status === 'good' && (
-                                <RoughBackground
-                                  fill="#557659"
-                                  darkFill="#557659"
-                                  fillStyle="cross-hatch"
-                                  hachureAngle={-41}
-                                  hachureGap={3.4}
-                                  fillWeight={1.1}
-                                  opacity={0.28}
-                                  shape="rounded"
-                                  stroke="transparent"
-                                  strokeWidth={0}
-                                  seed={401}
-                                  className="rounded-full overflow-hidden"
-                                />
-                              )}
-                              <RoughHoverBorder
-                                active={hoveredEvalButton === `${goal.id}-good`}
-                                color="#4E7A52"
-                                darkColor="#A3C9A8"
+                              <RoughBorder
+                                color={currentEval.status === 'good' ? '#145928' : '#1F7A3A'}
+                                width={1.2}
+                                roughness={1.35}
+                                bowing={1.1}
+                                opacity={hoveredEvalButton === `${goal.id}-good` ? 0.96 : currentEval.status === 'good' ? 0.78 : 0.35}
+                                seed={401}
+                                traceActive={hoveredEvalButton === `${goal.id}-good`}
+                                traceDuration={320}
                               />
                               <CategoryIcon category={goal.category} variant="achieved" size={16} className="w-4 h-4 shrink-0 relative z-10" />
-                              <span className="truncate relative z-10">{t.status.good}</span>
+                              <span className="relative z-10 truncate">{t.status.good}</span>
                             </button>
 
                             <button
@@ -211,35 +209,24 @@ export const ReviewModal: React.FC<ReviewModalProps> = ({ isOpen, onClose, onCom
                               onClick={() => handleStatusChange(goal.id, 'partly')}
                               onMouseEnter={() => setHoveredEvalButton(`${goal.id}-partly`)}
                               onMouseLeave={() => setHoveredEvalButton(null)}
-                              className={`group relative py-1 px-2.5 sm:px-3 rounded-full border-0 text-2xs sm:text-xs font-sans font-medium inline-flex items-center justify-center gap-1.5 min-h-[28px] overflow-visible ${
+                              className={`group relative py-1.5 px-3 rounded-none border-0 text-xs font-sans font-semibold inline-flex items-center justify-center gap-1.5 min-h-[38px] sm:min-h-[32px] transition-colors duration-150 active:opacity-85 overflow-visible ${
                                 currentEval.status === 'partly'
-                                  ? 'text-[#8C5A12] dark:text-[#E2B467]'
-                                  : 'bg-[#F3EDE2]/70 dark:bg-[#201D1B] text-[#7A6F66] dark:text-[#A3968B]'
+                                  ? 'bg-[#C97A00] text-white'
+                                  : 'bg-[#F3EDE2]/80 hover:bg-[#FEF2D6] text-[#5C524B]'
                               }`}
                             >
-                              {currentEval.status === 'partly' && (
-                                <RoughBackground
-                                  fill="#B88028"
-                                  darkFill="#B88028"
-                                  fillStyle="cross-hatch"
-                                  hachureAngle={-41}
-                                  hachureGap={3.4}
-                                  fillWeight={1.1}
-                                  opacity={0.28}
-                                  shape="rounded"
-                                  stroke="transparent"
-                                  strokeWidth={0}
-                                  seed={402}
-                                  className="rounded-full overflow-hidden"
-                                />
-                              )}
-                              <RoughHoverBorder
-                                active={hoveredEvalButton === `${goal.id}-partly`}
-                                color="#B88028"
-                                darkColor="#E2B467"
+                              <RoughBorder
+                                color={currentEval.status === 'partly' ? '#8A5200' : '#C97A00'}
+                                width={1.2}
+                                roughness={1.35}
+                                bowing={1.1}
+                                opacity={hoveredEvalButton === `${goal.id}-partly` ? 0.96 : currentEval.status === 'partly' ? 0.78 : 0.35}
+                                seed={402}
+                                traceActive={hoveredEvalButton === `${goal.id}-partly`}
+                                traceDuration={320}
                               />
                               <CategoryIcon category={goal.category} variant="partial" size={16} className="w-4 h-4 shrink-0 relative z-10" />
-                              <span className="truncate relative z-10">{t.status.partly}</span>
+                              <span className="relative z-10 truncate">{t.status.partly}</span>
                             </button>
 
                             <button
@@ -247,103 +234,105 @@ export const ReviewModal: React.FC<ReviewModalProps> = ({ isOpen, onClose, onCom
                               onClick={() => handleStatusChange(goal.id, 'poor')}
                               onMouseEnter={() => setHoveredEvalButton(`${goal.id}-poor`)}
                               onMouseLeave={() => setHoveredEvalButton(null)}
-                              className={`group relative py-1 px-2.5 sm:px-3 rounded-full border-0 text-2xs sm:text-xs font-sans font-medium inline-flex items-center justify-center gap-1.5 min-h-[28px] overflow-visible ${
+                              className={`group relative py-1.5 px-3 rounded-none border-0 text-xs font-sans font-semibold inline-flex items-center justify-center gap-1.5 min-h-[38px] sm:min-h-[32px] transition-colors duration-150 active:opacity-85 overflow-visible ${
                                 currentEval.status === 'poor'
-                                  ? 'text-[#963626] dark:text-[#E2876B]'
-                                  : 'bg-[#F3EDE2]/70 dark:bg-[#201D1B] text-[#7A6F66] dark:text-[#A3968B]'
+                                  ? 'bg-[#C62828] text-white'
+                                  : 'bg-[#F3EDE2]/80 hover:bg-[#FCE4E4] text-[#5C524B]'
                               }`}
                             >
-                              {currentEval.status === 'poor' && (
-                                <RoughBackground
-                                  fill="#B84A39"
-                                  darkFill="#B84A39"
-                                  fillStyle="cross-hatch"
-                                  hachureAngle={-41}
-                                  hachureGap={3.4}
-                                  fillWeight={1.1}
-                                  opacity={0.28}
-                                  shape="rounded"
-                                  stroke="transparent"
-                                  strokeWidth={0}
-                                  seed={403}
-                                  className="rounded-full overflow-hidden"
-                                />
-                              )}
-                              <RoughHoverBorder
-                                active={hoveredEvalButton === `${goal.id}-poor`}
-                                color="#B84A39"
-                                darkColor="#E2876B"
+                              <RoughBorder
+                                color={currentEval.status === 'poor' ? '#8E1919' : '#C62828'}
+                                width={1.2}
+                                roughness={1.35}
+                                bowing={1.1}
+                                opacity={hoveredEvalButton === `${goal.id}-poor` ? 0.96 : currentEval.status === 'poor' ? 0.78 : 0.35}
+                                seed={403}
+                                traceActive={hoveredEvalButton === `${goal.id}-poor`}
+                                traceDuration={320}
                               />
                               <CategoryIcon category={goal.category} variant="not_achieved" size={16} className="w-4 h-4 shrink-0 relative z-10" />
-                              <span className="truncate relative z-10">{t.status.poor}</span>
+                              <span className="relative z-10 truncate">{t.status.poor}</span>
                             </button>
                           </div>
 
-                          {/* Optional Goal Comment */}
-                          <div className="relative z-10 flex items-center gap-2">
+                          {/* Optional Goal Comment — hand-drawn notebook line */}
+                          <div className="relative z-10 w-full">
                             <input
                               type="text"
                               value={currentEval.comment}
                               onChange={(e) => handleCommentChange(goal.id, e.target.value)}
                               placeholder="Kurze Reflexion notieren..."
-                              className="w-full text-xs sm:text-sm p-2 rounded-lg border border-[#8C7E72]/25 dark:border-[#7A6F66]/25 bg-[#F3EDE2]/60 dark:bg-[#191614] text-[#332B25] dark:text-[#EAE2D9] placeholder-[#7A6F66] focus:outline-none focus:border-[#8A6A46] font-serif"
+                              className="w-full text-xs sm:text-sm px-2.5 py-2 rounded-t-md border-0 bg-[#F7F1E7]/55 text-[#3B322C] placeholder-[#8C7E72] focus:outline-none font-sans"
                             />
+                            <RoughDivider color="#8A6A46" opacity={0.4} seed={420 + idx} />
                           </div>
 
                           {/* Carry over toggle */}
-                          <div className="relative z-10 flex items-center justify-between pt-0.5 text-xs">
-                            <label className="flex items-center gap-2 cursor-pointer select-none text-[#7A6F66] dark:text-[#A3968B] py-0.5 font-sans">
+                          <div className="relative z-10 flex items-center justify-between text-xs">
+                            <label className="flex items-center gap-2.5 cursor-pointer select-none text-[#7A6F66] py-1 font-sans">
                               <input
                                 type="checkbox"
                                 checked={isCarried}
                                 onChange={() => toggleCarryOver(goal.id)}
-                                className="w-3.5 h-3.5 rounded-none border-[#8C7E72]/50 text-[#8A6A46] focus:ring-[#8A6A46]"
+                                className="w-4 h-4 rounded-xs border-[#8C7E72]/50 accent-[#3B322C]"
                               />
                               <span>{t.actions.carryOver} (KW {nextWeekDetails.weekNumber})</span>
                             </label>
                           </div>
                         </div>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
 
-              {/* Section 2: General Weekly Reflection */}
-              <div className="space-y-2 pt-2 border-t border-[#8C7E72]/20 dark:border-[#7A6F66]/20">
-                <h4 className="text-xs font-bold text-[#7A6F66] dark:text-[#A3968B] font-sans">
-                  {t.actions.addReflection}
-                </h4>
+                        {idx < currentWeekPlan.goals.length - 1 && (
+                          <RoughDivider color="#8C7E72" opacity={0.22} seed={310 + idx} />
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
+            <RoughDivider color="#8C7E72" opacity={0.25} seed={305} />
+
+            {/* Section 2: General Weekly Reflection */}
+            <div className="space-y-2">
+              <h4 className="text-xs font-bold text-[#7A6F66] font-sans">
+                {t.actions.addReflection}
+              </h4>
+              <div className="w-full">
                 <textarea
                   value={generalReflection}
                   onChange={(e) => setGeneralReflection(e.target.value)}
                   placeholder={t.reviewModal.generalReflectionPlaceholder}
                   rows={3}
-                  className="w-full text-sm p-3 rounded-lg border border-[#8C7E72]/25 dark:border-[#7A6F66]/25 bg-[#F3EDE2]/60 dark:bg-[#191614] text-[#332B25] dark:text-[#EAE2D9] placeholder-[#7A6F66] focus:outline-none focus:border-[#8A6A46] font-serif leading-relaxed"
+                  className="w-full text-sm p-3 rounded-t-md border-0 bg-[#F7F1E7]/55 text-[#3B322C] placeholder-[#8C7E72] focus:outline-none font-sans leading-relaxed"
                 />
+                <RoughDivider color="#8A6A46" opacity={0.4} seed={308} />
               </div>
             </div>
+          </div>
 
-            {/* Sticky Submit Action Bar */}
-            <div className="p-3.5 sm:p-4 bg-[#F3EDE2]/95 dark:bg-[#191614]/95 border-t border-[#8C7E72]/20 dark:border-[#7A6F66]/20 flex items-center justify-between gap-3 shrink-0 pb-safe">
-              <RoughButton
-                type="button"
-                onClick={onClose}
-                variant="default"
-                size="md"
-              >
-                <span>{t.actions.cancel}</span>
-              </RoughButton>
-              <RoughButton
-                type="submit"
-                variant="primary"
-                size="md"
-                seed={66}
-              >
-                <span className="truncate drop-shadow-[0_1px_1px_rgba(0,0,0,0.2)]">{t.reviewModal.finishButton}</span>
-              </RoughButton>
-            </div>
-          </form>
+          <RoughDivider color="#7A6A5E" opacity={0.2} seed={309} />
+
+          {/* Sticky Submit Action Bar */}
+          <div className="p-3.5 sm:p-4 bg-[#F7F1E7]/90 flex items-center justify-between gap-3 shrink-0 pb-[max(0.875rem,env(safe-area-inset-bottom,0px))]">
+            <RoughButton
+              type="button"
+              onClick={onClose}
+              variant="secondary"
+              size="md"
+            >
+              <span>{t.actions.cancel}</span>
+            </RoughButton>
+            <RoughButton
+              type="submit"
+              variant="primary"
+              size="md"
+              seed={66}
+            >
+              <span className="truncate">{t.reviewModal.finishButton}</span>
+            </RoughButton>
+          </div>
+        </form>
       </div>
     </div>
   );

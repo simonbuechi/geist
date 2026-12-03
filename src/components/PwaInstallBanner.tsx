@@ -44,16 +44,16 @@ export const PwaInstallBanner: React.FC = () => {
   if (!showBanner) return null;
 
   return (
-    <div className="fixed bottom-20 md:bottom-4 left-3.5 right-3.5 sm:left-auto sm:right-6 sm:max-w-sm z-40 p-4 bg-[#FCF9F4] dark:bg-[#221F1D] text-[#332B25] dark:text-[#EAE2D9] shadow-notebook animate-slide-up flex flex-col gap-3 overflow-hidden">
-      <RoughBorder borderRadius={2} width={1.2} color="#8C7E72" darkColor="#7A6F66" opacity={0.45} />
+    <div className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom,0px))] md:bottom-4 left-3.5 right-3.5 sm:left-auto sm:right-6 sm:max-w-sm z-40 p-4 bg-[#FCF9F4] text-[#332B25] shadow-pencil-lg animate-slide-up flex flex-col gap-3 overflow-visible">
+      <RoughBorder width={1.9} color="#8F775C" opacity={0.7} seed={800} />
       <div className="relative z-10 flex items-start justify-between gap-3">
         <div className="flex items-start gap-2.5">
           <KgsLogo size={28} />
           <div>
-            <h4 className="text-base font-sans font-semibold text-[#332B25] dark:text-[#EAE2D9]">
+            <h4 className="text-base font-sans font-semibold text-[#332B25]">
               {t.pwa.installTitle}
             </h4>
-            <p className="text-xs text-[#7A6F66] dark:text-[#A3968B] mt-0.5 leading-snug font-serif">
+            <p className="text-xs text-[#7A6F66] mt-0.5 leading-snug font-sans">
               {t.pwa.installDesc}
             </p>
           </div>
@@ -72,7 +72,7 @@ export const PwaInstallBanner: React.FC = () => {
       <div className="relative z-10 flex items-center justify-end gap-2 pt-1">
         <RoughButton
           onClick={handleDismiss}
-          variant="ghost"
+          variant="secondary"
           size="sm"
         >
           {t.pwa.dismissButton}

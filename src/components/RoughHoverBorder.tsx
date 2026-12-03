@@ -1,10 +1,10 @@
 import React, { useRef, useEffect } from 'react';
 import { annotate } from '../lib/rough-notation';
 import type { RoughAnnotation } from '../lib/rough-notation';
-import { useTheme } from '../context/ThemeContext';
 
 export interface RoughHoverBorderProps {
   active: boolean;
+  type?: 'underline' | 'box' | 'circle';
   color?: string;
   darkColor?: string;
   strokeWidth?: number;
@@ -14,23 +14,27 @@ export interface RoughHoverBorderProps {
 }
 
 /**
- * Draws an animated hand-drawn circle/oval border around its parent button using rough-notation
- * when `active` (hovered) is true.
+ * Draws a fast, tight animated hand-drawn rough-notation underline, box, or circle
+ * around its parent element when `active` (hovered) is true.
  */
 export const RoughHoverBorder: React.FC<RoughHoverBorderProps> = ({
   active,
-  color = '#7A5C43',
-  darkColor = '#DFC4A4',
-  strokeWidth = 1.6,
-  padding = 2,
-  animationDuration = 650,
-  iterations = 2,
+  type = 'circle',
+  color = '#3B322C',
+  strokeWidth = 1.3,
+  padding = 1,
+  animationDuration = 320,
+  iterations = 1,
 }) => {
-  const { theme } = useTheme();
   const svgRef = useRef<SVGSVGElement | null>(null);
   const annotationRef = useRef<RoughAnnotation | null>(null);
 
-  const strokeColor = theme === 'dark' ? darkColor : color;
+  const canHover =
+    typeof window === 'undefined' ||
+    typeof window.matchMedia !== 'function' ||
+    window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+  const effectiveActive = active && canHover;
 
   useEffect(() => {
     const svg = svgRef.current;
@@ -41,8 +45,8 @@ export const RoughHoverBorder: React.FC<RoughHoverBorderProps> = ({
     }
 
     const ann = annotate(svg as unknown as HTMLElement, {
-      type: 'circle',
-      color: strokeColor,
+      type,
+      color,
       strokeWidth,
       padding,
       animationDuration,
@@ -52,7 +56,7 @@ export const RoughHoverBorder: React.FC<RoughHoverBorderProps> = ({
 
     annotationRef.current = ann;
 
-    if (active) {
+    if (effectiveActive) {
       ann.show();
     }
 
@@ -60,18 +64,18 @@ export const RoughHoverBorder: React.FC<RoughHoverBorderProps> = ({
       ann.remove();
       annotationRef.current = null;
     };
-  }, [strokeColor, strokeWidth, animationDuration, iterations, JSON.stringify(padding)]);
+  }, [type, color, strokeWidth, animationDuration, iterations, JSON.stringify(padding)]);
 
   useEffect(() => {
     const ann = annotationRef.current;
     if (!ann) return;
 
-    if (active) {
+    if (effectiveActive) {
       ann.show();
     } else {
       ann.hide();
     }
-  }, [active]);
+  }, [effectiveActive]);
 
   return (
     <svg

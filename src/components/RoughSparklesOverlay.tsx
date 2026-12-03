@@ -22,11 +22,11 @@ interface SparkleConfig {
 }
 
 const SPARKLE_COLORS = [
-  '#9123A6',
-  '#D7195F',
-  '#C8A986',
-  '#4E7A52',
-  '#D4A048',
+  '#C43E35', // Körper red
+  '#2D6391', // Geist blue
+  '#2E7847', // Seele green
+  '#D99B26', // Golden ochre
+  '#8F775C', // Dark beige pencil
 ];
 
 const SPARKLES: SparkleConfig[] = Array.from({ length: 28 }, (_, i) => {

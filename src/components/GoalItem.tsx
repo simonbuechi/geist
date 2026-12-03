@@ -21,10 +21,25 @@ interface GoalItemProps {
   onDelete: () => void;
 }
 
-const unifiedAccent = {
-  bulletBorder: 'border-[#8A6A46] dark:border-[#DFC4A4]',
-  bulletFill: 'bg-[#C8A986]/25 dark:bg-[#C8A986]/25',
-  quoteColor: 'text-[#8A6A46] dark:text-[#DFC4A4]',
+const categoryAccents: Record<Category, { bulletBorder: string; bulletFill: string; quoteColor: string; focusBorder: string }> = {
+  body: {
+    bulletBorder: 'border-[#C43E35]',
+    bulletFill: 'bg-[#C43E35]/28',
+    quoteColor: 'text-[#C43E35]',
+    focusBorder: 'focus:border-[#C43E35]',
+  },
+  mind: {
+    bulletBorder: 'border-[#2D6391]',
+    bulletFill: 'bg-[#2D6391]/28',
+    quoteColor: 'text-[#2D6391]',
+    focusBorder: 'focus:border-[#2D6391]',
+  },
+  soul: {
+    bulletBorder: 'border-[#2E7847]',
+    bulletFill: 'bg-[#2E7847]/28',
+    quoteColor: 'text-[#2E7847]',
+    focusBorder: 'focus:border-[#2E7847]',
+  },
 };
 
 export const GoalItem: React.FC<GoalItemProps> = ({
@@ -38,16 +53,18 @@ export const GoalItem: React.FC<GoalItemProps> = ({
   const { t } = useLanguage();
   const [isEditing, setIsEditing] = useState(false);
   const [editText, setEditText] = useState(goal.description);
+  const [isActionsOpen, setIsActionsOpen] = useState(false);
 
   const handleSaveEdit = () => {
     if (editText.trim() && editText !== goal.description) {
       onUpdate(editText.trim());
     }
     setIsEditing(false);
+    setIsActionsOpen(false);
   };
 
   const cat = category || goal.category;
-  const accent = unifiedAccent;
+  const accent = categoryAccents[cat];
 
   // Deterministic seed from goal id for unique hand-drawn divider line
   const dividerSeed = useMemo(() => {
@@ -59,28 +76,26 @@ export const GoalItem: React.FC<GoalItemProps> = ({
     return Math.abs(hash) % 1000 + 1;
   }, [goal.id]);
 
+  // Strong, immediately clear review outcome badges
   const getStatusBadge = () => {
     switch (goal.status) {
       case 'good':
         return {
           icon: <CategoryIcon category={cat} status="good" size={24} className="w-6 h-6 object-contain" />,
           label: t.status.good,
-          classes:
-            'bg-[#EAF3EA] dark:bg-[#213224] text-[#355E39] dark:text-[#A3CFA7] border border-[#6E9B72]/50 dark:border-[#4E7A52]/60',
+          classes: 'bg-[#D5EFE0] text-[#145928] border border-[#1F7A3A]/65',
         };
       case 'partly':
         return {
           icon: <CategoryIcon category={cat} status="partly" size={24} className="w-6 h-6 object-contain" />,
           label: t.status.partly,
-          classes:
-            'bg-[#FDF5E6] dark:bg-[#332817] text-[#8A5A14] dark:text-[#F0CF90] border border-[#D4A359]/50 dark:border-[#7A5B22]/60',
+          classes: 'bg-[#FDE7B2] text-[#7A4800] border border-[#C97A00]/70',
         };
       case 'poor':
         return {
           icon: <CategoryIcon category={cat} status="poor" size={24} className="w-6 h-6 object-contain" />,
           label: t.status.poor,
-          classes:
-            'bg-[#FBECE9] dark:bg-[#361D19] text-[#963628] dark:text-[#F2A79E] border border-[#D98C82]/50 dark:border-[#7A3329]/60',
+          classes: 'bg-[#FAD4D4] text-[#8E1919] border border-[#C62828]/70',
         };
       default:
         return null;
@@ -90,43 +105,65 @@ export const GoalItem: React.FC<GoalItemProps> = ({
   const statusBadge = getStatusBadge();
 
   return (
-    <div className="group relative pt-2.5 pb-1 px-1 transition-colors hover:bg-[#F7F1E6]/55 dark:hover:bg-[#2B2520]/50">
-      <div className="flex items-start justify-between gap-2.5 relative z-10 pb-2">
+    <div
+      className={`group relative pt-2.5 pb-1 px-1 transition-colors rounded-sm ${
+        isActionsOpen ? 'bg-[#F7F1E6]/70 sm:bg-transparent' : 'hover:bg-[#F7F1E6]/50'
+      }`}
+    >
+      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 sm:gap-2.5 relative z-10 pb-2">
         {/* Left Journal Bullet / Status Marker + Goal Text */}
         {isEditing ? (
-          <div className="flex-1 flex items-center gap-2">
-            <input
-              type="text"
-              value={editText}
-              onChange={(e) => setEditText(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') handleSaveEdit();
-                if (e.key === 'Escape') setIsEditing(false);
-              }}
-              autoFocus
-              className="w-full text-sm px-3 py-1.5 rounded-xs border border-[#7A6A5E]/35 dark:border-[#EAE2D9]/25 bg-[#F8F3EB] dark:bg-[#1C1916] text-[#332B25] dark:text-[#EAE2D9] font-serif focus:outline-none focus:ring-1 focus:ring-[#C46345]"
-            />
-            <IconButton
-              onClick={handleSaveEdit}
-              title={t.actions.save}
-              aria-label={t.actions.save}
-              variant="primary"
-              size="sm"
-            >
-              <Check className="w-3.5 h-3.5 stroke-[2.2]" />
-            </IconButton>
-            <IconButton
-              onClick={() => setIsEditing(false)}
-              title={t.actions.cancel}
-              aria-label={t.actions.cancel}
-              variant="default"
-              size="sm"
-            >
-              <X className="w-3.5 h-3.5 stroke-[2.2]" />
-            </IconButton>
+          <div className="flex-1 flex flex-col sm:flex-row sm:items-center gap-2">
+            <div className="w-full">
+              <input
+                type="text"
+                value={editText}
+                onChange={(e) => setEditText(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') handleSaveEdit();
+                  if (e.key === 'Escape') {
+                    setIsEditing(false);
+                    setIsActionsOpen(false);
+                  }
+                }}
+                autoFocus
+                className="w-full text-sm px-2 py-1.5 bg-[#F8F3EB]/70 border-0 text-[#3B322C] font-sans focus:outline-none"
+              />
+              <RoughDivider color="#8F775C" strokeWidth={1.6} opacity={0.7} seed={dividerSeed + 5} />
+            </div>
+            <div className="flex items-center justify-end gap-1.5 shrink-0">
+              <IconButton
+                onClick={handleSaveEdit}
+                title={t.actions.save}
+                aria-label={t.actions.save}
+                tone={cat}
+                size="sm"
+              >
+                <Check className="w-3.5 h-3.5 stroke-[2.2]" />
+              </IconButton>
+              <IconButton
+                onClick={() => {
+                  setIsEditing(false);
+                  setIsActionsOpen(false);
+                }}
+                title={t.actions.cancel}
+                aria-label={t.actions.cancel}
+                tone={cat}
+                size="sm"
+              >
+                <X className="w-3.5 h-3.5 stroke-[2.2]" />
+              </IconButton>
+            </div>
           </div>
         ) : (
-          <div className="flex items-start gap-2.5 flex-1 min-w-0">
+          <div
+            onClick={() => {
+              if (!isReadOnly) {
+                setIsActionsOpen((prev) => !prev);
+              }
+            }}
+            className={`flex items-start gap-2.5 flex-1 min-w-0 ${!isReadOnly ? 'cursor-pointer sm:cursor-default' : ''}`}
+          >
             {/* Hand-drawn bullet journal dot or status icon */}
             <div className="mt-1.5 shrink-0 flex items-center justify-center">
               {statusBadge ? (
@@ -142,7 +179,7 @@ export const GoalItem: React.FC<GoalItemProps> = ({
             </div>
 
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-serif font-normal leading-relaxed text-[#332B25] dark:text-[#EAE2D9] break-words">
+              <p className="text-sm font-sans font-normal leading-relaxed text-[#3B322C] break-words">
                 {goal.description}
               </p>
 
@@ -152,14 +189,14 @@ export const GoalItem: React.FC<GoalItemProps> = ({
                   {statusBadge && (
                     <div className="flex items-center">
                       <span
-                        className={`px-2 py-0.5 rounded-xs inline-flex items-center gap-1 font-sans font-medium text-2xs ${statusBadge.classes}`}
+                        className={`px-2 py-0.5 rounded-full inline-flex items-center gap-1 font-sans font-semibold text-2xs ${statusBadge.classes}`}
                       >
                         <span>{statusBadge.label}</span>
                       </span>
                     </div>
                   )}
                   {goal.comment && (
-                    <div className="flex items-start gap-1.5 text-[#6E6258] dark:text-[#A89B8F] font-hand text-base sm:text-lg leading-snug pt-0.5">
+                    <div className="flex items-start gap-1.5 text-[#6E6258] font-hand text-base sm:text-lg leading-snug pt-0.5">
                       <Quote className={`w-3 h-3 ${accent.quoteColor} shrink-0 mt-1 opacity-75`} />
                       <span>{goal.comment}</span>
                     </div>
@@ -170,14 +207,21 @@ export const GoalItem: React.FC<GoalItemProps> = ({
           </div>
         )}
 
-        {/* Action icons (Edit / Delete) - hidden for finished/read-only weeks */}
+        {/* Action icons (Edit / Delete) — tap goal to reveal on mobile, hover on desktop */}
         {!isEditing && !isReadOnly && (
-          <div className="flex items-center gap-1 shrink-0 opacity-75 sm:opacity-65 group-hover:opacity-100 transition-opacity">
+          <div
+            className={`${
+              isActionsOpen ? 'flex' : 'hidden sm:flex'
+            } items-center justify-end gap-2 sm:gap-1 pl-5 sm:pl-0 shrink-0 sm:opacity-55 sm:group-hover:opacity-100 transition-opacity`}
+          >
             <IconButton
-              onClick={() => setIsEditing(true)}
+              onClick={() => {
+                setEditText(goal.description);
+                setIsEditing(true);
+              }}
               title={t.actions.edit}
               aria-label={t.actions.edit}
-              variant="default"
+              tone={cat}
               size="sm"
             >
               <Edit3 className="w-3.5 h-3.5 stroke-[1.9]" />
@@ -190,7 +234,7 @@ export const GoalItem: React.FC<GoalItemProps> = ({
               }}
               title={t.actions.delete}
               aria-label={t.actions.delete}
-              variant="default"
+              tone={cat}
               size="sm"
             >
               <Trash2 className="w-3.5 h-3.5 stroke-[1.9]" />
@@ -199,15 +243,14 @@ export const GoalItem: React.FC<GoalItemProps> = ({
         )}
       </div>
 
-      {/* Hand-sketched pencil rule line separating notebook rows */}
+      {/* Hand-sketched dark beige pencil rule line separating notebook rows */}
       {!isLast && (
         <RoughDivider
-          color="#8C7D71"
-          darkColor="#70655B"
-          strokeWidth={0.85}
-          roughness={1.15}
-          bowing={0.65}
-          opacity={0.28}
+          color="#9C8468"
+          strokeWidth={1.4}
+          roughness={1.5}
+          bowing={1.3}
+          opacity={0.52}
           seed={dividerSeed}
         />
       )}

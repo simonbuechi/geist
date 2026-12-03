@@ -11,6 +11,8 @@ import { GoalItem } from './GoalItem';
 import { CategoryIcon } from './CategoryIcon';
 import { RoughBorder } from './RoughBorder';
 import { RoughBackground } from './RoughBackground';
+import { SectionIconBackdrop } from './SectionIconBackdrop';
+import { RoughDivider } from './RoughDivider';
 import { IconButton } from './IconButton';
 import { RoughButton } from './RoughButton';
 import { RoughHoverBorder } from './RoughHoverBorder';
@@ -20,47 +22,41 @@ interface CategoryCardProps {
   category: Category;
 }
 
-interface DimensionTheme {
-  headerWash: string;
-  roughFill: string;
-  roughDarkFill: string;
-  hachureAngle: number;
+interface CategoryPencilTheme {
+  iconBaseHex: string;
+  titleColor: string;
+  pencilHex: string;
+  badgeClass: string;
+  focusBorder: string;
   seed: number;
-  accentText: string;
-  badgeClasses: string;
-  tapeClasses: string;
-  focusRing: string;
-  saveFill: string;
-  saveDarkFill: string;
 }
 
-const unifiedTheme: Omit<DimensionTheme, 'seed' | 'hachureAngle'> = {
-  headerWash: 'bg-[#F3EDE2]/75 dark:bg-[#2A2521]/75',
-  roughFill: '#C8A986',
-  roughDarkFill: '#C8A986',
-  accentText: 'text-[#5C524B] dark:text-[#C5B9AE]',
-  badgeClasses:
-    'bg-[#EAE2D3]/90 dark:bg-[#2F2A26]/90 text-[#5C524B] dark:text-[#C5B9AE] border-[#8C7E72]/35 dark:border-[#7A6F66]/40',
-  tapeClasses: 'bg-[#D8C6B0]/45 dark:bg-[#8C7E72]/30 border-[#8C7E72]/25',
-  focusRing: 'focus:ring-[#8A6A46]/30 focus:border-[#8A6A46]',
-  saveFill: '#C46345',
-  saveDarkFill: '#B8583B',
-};
-
-const dimensionThemes: Record<Category, DimensionTheme> = {
+const categoryThemes: Record<Category, CategoryPencilTheme> = {
   body: {
-    ...unifiedTheme,
-    hachureAngle: -38,
+    // Rich colored-pencil red (luminous bright backdrop distinct from buttons)
+    iconBaseHex: '#FFF5F3',
+    titleColor: 'text-[#C43E35]',
+    pencilHex: '#C43E35',
+    badgeClass: 'bg-[#F7E2DF] text-[#7A1D16]',
+    focusBorder: 'focus:border-[#C43E35]',
     seed: 101,
   },
   mind: {
-    ...unifiedTheme,
-    hachureAngle: -38,
+    // Rich colored-pencil blue (luminous bright backdrop distinct from buttons)
+    iconBaseHex: '#F2F8FE',
+    titleColor: 'text-[#2D6391]',
+    pencilHex: '#2D6391',
+    badgeClass: 'bg-[#DFECF7] text-[#143757]',
+    focusBorder: 'focus:border-[#2D6391]',
     seed: 102,
   },
   soul: {
-    ...unifiedTheme,
-    hachureAngle: -38,
+    // Rich colored-pencil green (luminous bright backdrop distinct from buttons)
+    iconBaseHex: '#F1FBF4',
+    titleColor: 'text-[#2E7847]',
+    pencilHex: '#2E7847',
+    badgeClass: 'bg-[#DDF0E2] text-[#134224]',
+    focusBorder: 'focus:border-[#2E7847]',
     seed: 103,
   },
 };
@@ -80,7 +76,7 @@ export const CategoryCard: React.FC<CategoryCardProps> = ({ category }) => {
 
   const categoryGoals = currentWeekPlan.goals.filter(g => g.category === category);
   const categoryInfo = t.categories[category];
-  const currentTheme = dimensionThemes[category];
+  const theme = categoryThemes[category];
   const goodCount = categoryGoals.filter(g => g.status === 'good').length;
   const isFinished = Boolean(currentWeekPlan.reviewedAt);
 
@@ -96,67 +92,54 @@ export const CategoryCard: React.FC<CategoryCardProps> = ({ category }) => {
   return (
     <section
       aria-label={categoryInfo.title}
-      className="relative flex flex-col h-full notebook-sheet rounded-xs pt-1 overflow-visible"
+      className="relative flex flex-col h-full notebook-sheet rounded-xs overflow-visible"
     >
-      {/* Playful artisanal washi-tape strip pinning the notebook page */}
-      <div
-        className={`absolute -top-2 left-1/2 -translate-x-1/2 w-16 h-3.5 border ${currentTheme.tapeClasses} rotate-[-1.5deg] pointer-events-none z-20 shadow-2xs`}
-        aria-hidden="true"
-      />
-
-      {/* Hand-sketched rough.js perimeter border for the notebook page */}
+      {/* Warm dark beige single-stroke hand-sketched perimeter border */}
       <RoughBorder
-        color="#5C4F45"
-        darkColor="#9A8D82"
-        width={1.25}
-        roughness={1.35}
-        bowing={1.1}
-        opacity={0.45}
+        color="#8F775C"
+        width={2.0}
+        roughness={1.65}
+        bowing={1.45}
+        opacity={0.72}
+        seed={theme.seed}
       />
 
-      {/* Category Notebook Header Band with Colored-Pencil Hachure */}
-      <div className={`relative px-4 py-3.5 sm:px-5 sm:py-4 flex items-center justify-between gap-2.5 overflow-visible ${currentTheme.headerWash}`}>
-        <RoughBackground
-          fill={currentTheme.roughFill}
-          darkFill={currentTheme.roughDarkFill}
-          fillStyle="hachure"
-          hachureAngle={currentTheme.hachureAngle}
-          hachureGap={6.5}
-          fillWeight={1.0}
-          roughness={1.3}
-          opacity={0.14}
-          drawBottomLine={true}
-          bottomLineColor="#6E6258"
-          darkBottomLineColor="#8A7E74"
-          seed={currentTheme.seed}
-        />
-
-        <div className="relative z-10 flex items-center gap-3.5 overflow-visible">
-          <div className="shrink-0 flex items-center justify-center">
+      {/* Category Notebook Header */}
+      <div className="relative px-4 py-3 sm:px-5 sm:py-3.5 flex items-center justify-between gap-2.5 overflow-visible bg-transparent">
+        <div className="relative z-10 flex items-center gap-3 sm:gap-3.5 overflow-visible min-w-0">
+          <div className="relative shrink-0 w-14 h-14 sm:w-[72px] sm:h-[72px] flex items-center justify-center overflow-visible">
+            <SectionIconBackdrop
+              baseFill={theme.iconBaseHex}
+              fill={theme.pencilHex}
+              hachureAngle={-36}
+              hachureGap={5.2}
+              fillWeight={1.5}
+              roughness={1.9}
+              bowing={1.4}
+              opacity={0.2}
+              seed={theme.seed + 15}
+            />
             <CategoryIcon
               category={category}
               variant="base"
               size={80}
-              className="w-16 h-16 sm:w-20 sm:h-20 drop-shadow-[0_1px_2px_rgba(68,56,46,0.14)]"
+              className="relative z-10 w-11 h-11 sm:w-14 sm:h-14 brightness-[0.76] contrast-[1.18] drop-shadow-[0_1px_2px_rgba(40,30,22,0.16)]"
             />
           </div>
-          <div className="flex items-center gap-2.5 overflow-visible">
+          <div className="flex items-center gap-2 overflow-visible">
             <RoughNotationHighlight
               type="box"
               trigger="click"
-              color="#9123A6"
-              darkColor="#D7195F"
-              strokeWidth={1.6}
+              color={theme.pencilHex}
+              strokeWidth={1.4}
               padding={[3, 6, 6, 6]}
               className="cursor-pointer"
             >
-              <h2 className="text-xl sm:text-2xl font-hand font-bold tracking-normal bg-gradient-to-r from-[#9123A6] to-[#D7195F] bg-clip-text text-transparent leading-[1.7] pt-0.5 pb-1.5 px-1 select-none">
+              <h2 className={`text-xl sm:text-2xl font-hand font-bold tracking-normal ${theme.titleColor} leading-[1.7] pt-0.5 pb-1.5 px-1 select-none`}>
                 {categoryInfo.title}
               </h2>
             </RoughNotationHighlight>
-            <span
-              className={`text-2xs px-2 py-0.5 rounded-full font-sans font-semibold border ${currentTheme.badgeClasses}`}
-            >
+            <span className={`text-2xs px-2 py-0.5 rounded-full font-sans font-semibold ${theme.badgeClass}`}>
               {categoryGoals.length}
             </span>
           </div>
@@ -168,7 +151,7 @@ export const CategoryCard: React.FC<CategoryCardProps> = ({ category }) => {
             onClick={() => setIsAdding(!isAdding)}
             title={isAdding ? t.actions.cancel : t.actions.addGoal}
             aria-label={isAdding ? t.actions.cancel : t.actions.addGoal}
-            variant={isAdding ? 'subtle' : 'default'}
+            tone={category}
             size="md"
             className="relative z-10"
           >
@@ -177,44 +160,42 @@ export const CategoryCard: React.FC<CategoryCardProps> = ({ category }) => {
         )}
       </div>
 
+      <RoughDivider
+        color="#8F775C"
+        strokeWidth={1.65}
+        opacity={0.6}
+        seed={theme.seed + 10}
+      />
+
       {/* Notebook Ruled Page Body */}
       <div className="px-4 py-3 sm:px-5 sm:py-4 flex-1 flex flex-col gap-1 overflow-y-auto relative z-10">
-        {/* Inline Add Form - Tucked-in Note Style */}
+        {/* Inline Add Form - Subtle Notebook Entry */}
         {isAdding && !isFinished && (
           <form
             onSubmit={handleAddGoal}
-            className="relative p-3.5 mb-2 rounded-xs bg-[#F7F1E7] dark:bg-[#2B2521] border border-dashed border-[#7A6A5E]/40 dark:border-[#A89B8F]/30 flex flex-col gap-2.5 animate-slide-up shadow-pencil-sm overflow-visible"
+            className="relative p-3 mb-2 rounded-lg bg-[#F7F1E7]/85 flex flex-col gap-2.5 animate-slide-up overflow-visible"
           >
-            <RoughBackground
-              fill={currentTheme.roughFill}
-              darkFill={currentTheme.roughDarkFill}
-              fillStyle="hachure"
-              hachureAngle={-30}
-              hachureGap={8}
-              fillWeight={0.9}
-              roughness={1.2}
-              opacity={0.09}
-              seed={currentTheme.seed + 50}
-            />
-
-            <textarea
-              value={newGoalText}
-              onChange={(e) => setNewGoalText(e.target.value)}
-              placeholder={categoryInfo.placeholder}
-              rows={2}
-              autoFocus
-              className={`relative z-10 w-full text-sm p-2.5 rounded-xs border border-[#7A6A5E]/30 dark:border-[#A89B8F]/25 bg-[#FCF9F4] dark:bg-[#1E1A17] text-[#332B25] dark:text-[#EAE2D9] placeholder-[#9A8D82] focus:outline-none focus:ring-1 ${currentTheme.focusRing} font-sans leading-relaxed`}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' && !e.shiftKey) {
-                  e.preventDefault();
-                  handleAddGoal();
-                }
-              }}
-            />
+            <div className="relative z-10 w-full">
+              <textarea
+                value={newGoalText}
+                onChange={(e) => setNewGoalText(e.target.value)}
+                placeholder={categoryInfo.placeholder}
+                rows={2}
+                autoFocus
+                className="w-full text-sm px-2 py-1.5 bg-transparent border-0 text-[#3B322C] placeholder-[#9A8D82] focus:outline-none font-sans leading-relaxed resize-none"
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    handleAddGoal();
+                  }
+                }}
+              />
+              <RoughDivider color={theme.pencilHex} opacity={0.45} seed={theme.seed + 30} />
+            </div>
             <div className="relative z-10 flex items-center justify-end gap-2">
               <RoughButton
                 type="button"
-                variant="ghost"
+                variant="secondary"
                 size="sm"
                 onClick={() => setIsAdding(false)}
               >
@@ -236,8 +217,8 @@ export const CategoryCard: React.FC<CategoryCardProps> = ({ category }) => {
 
         {categoryGoals.length === 0 && !isAdding ? (
           isFinished ? (
-            <div className="flex-1 min-h-[130px] flex flex-col items-center justify-center p-6 text-center">
-              <p className="text-sm text-[#9A8D82] dark:text-[#70655B] font-sans italic max-w-[210px]">
+            <div className="flex-1 min-h-[120px] flex flex-col items-center justify-center p-6 text-center">
+              <p className="text-sm text-[#9A8D82] font-sans max-w-[210px]">
                 {t.emptyCategory}
               </p>
             </div>
@@ -247,35 +228,34 @@ export const CategoryCard: React.FC<CategoryCardProps> = ({ category }) => {
               onClick={() => setIsAdding(true)}
               onMouseEnter={() => setIsEmptyHovered(true)}
               onMouseLeave={() => setIsEmptyHovered(false)}
-              className="flex-1 min-h-[150px] w-full flex flex-col items-center justify-center p-6 my-1 border-0 rounded-2xl cursor-pointer group text-center"
+              className="flex-1 min-h-[140px] w-full flex flex-col items-center justify-center p-6 my-1 border-0 rounded-2xl cursor-pointer group text-center"
             >
-              <div className="relative w-10 h-10 rounded-full bg-transparent flex items-center justify-center text-[#332B25] dark:text-[#EAE2D9] mb-2 overflow-visible">
+              <div className={`relative w-10 h-10 rounded-full ${theme.badgeClass} transition-colors duration-150 flex items-center justify-center mb-2 overflow-visible`}>
                 <RoughBackground
                   shape="circle"
-                  fillStyle="zigzag"
-                  fill={currentTheme.roughFill}
-                  darkFill={currentTheme.roughDarkFill}
+                  fillStyle="hachure"
+                  fill={theme.pencilHex}
                   stroke="transparent"
-                  darkStroke="transparent"
                   strokeWidth={0}
                   hachureAngle={-41}
-                  hachureGap={2.8}
-                  fillWeight={1.4}
-                  roughness={1.1}
-                  opacity={0.55}
-                  seed={currentTheme.seed + 20}
+                  hachureGap={3.0}
+                  fillWeight={1.15}
+                  roughness={0.75}
+                  opacity={0.22}
+                  seed={theme.seed + 20}
                   className="rounded-full"
                 />
                 <RoughHoverBorder
                   active={isEmptyHovered}
-                  color="#8A6A46"
-                  darkColor="#DFC4A4"
-                  strokeWidth={1.5}
+                  type="circle"
+                  color={theme.pencilHex}
+                  strokeWidth={1.3}
                   padding={1}
+                  animationDuration={320}
                 />
                 <Plus className="w-4 h-4 stroke-[2.2] relative z-10" />
               </div>
-              <p className="text-xs sm:text-sm text-[#6E6258] dark:text-[#A89B8F] font-sans max-w-[210px]">
+              <p className="text-xs sm:text-sm text-[#6E6258] font-sans max-w-[210px]">
                 {t.emptyCategory}
               </p>
             </button>
@@ -299,8 +279,8 @@ export const CategoryCard: React.FC<CategoryCardProps> = ({ category }) => {
 
       {/* Notebook Sheet Footer (shown when goals are reviewed and completed) */}
       {!isAdding && categoryGoals.length > 0 && goodCount > 0 && (
-        <div className="px-4 py-2 bg-[#F7F1E7]/65 dark:bg-[#1E1A17]/60 border-t border-dashed border-[#8C7D71]/25 dark:border-[#A89B8F]/15 flex items-center justify-end text-2xs">
-          <span className={`text-2xs font-sans font-semibold ${currentTheme.accentText}`}>
+        <div className="px-4 py-2 bg-transparent flex items-center justify-end text-2xs relative z-10">
+          <span className="text-2xs font-sans font-semibold text-[#145928]">
             {goodCount} / {categoryGoals.length} {t.stats.goalsCompleted}
           </span>
         </div>

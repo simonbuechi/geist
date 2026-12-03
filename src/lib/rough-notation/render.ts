@@ -9,9 +9,9 @@ type Point = [number, number];
 
 function getOptions(type: RoughOptionsType, seed: number): Options {
   return {
-    maxRandomnessOffset: 2,
-    roughness: type === 'highlight' ? 3 : 1.5,
-    bowing: type === 'highlight' ? 1.2 : 1,
+    maxRandomnessOffset: 1.5,
+    roughness: type === 'highlight' ? 2.2 : 0.9,
+    bowing: type === 'highlight' ? 1.0 : 0.75,
     stroke: '#000',
     strokeWidth: 1.5,
     curveTightness: 0,
@@ -25,7 +25,7 @@ function getOptions(type: RoughOptionsType, seed: number): Options {
     dashGap: -1,
     zigzagOffset: -1,
     disableMultiStroke: type !== 'double',
-    disableMultiStrokeFill: false,
+    disableMultiStrokeFill: true,
     seed
   };
 }
@@ -69,7 +69,7 @@ export function renderAnnotation(
   let strokeWidth = config.strokeWidth || 2;
   const padding = parsePadding(config);
   const animate = (config.animate === undefined) ? true : (!!config.animate);
-  const iterations = config.iterations || (config.type === 'highlight' ? 2 : 2);
+  const iterations = config.iterations || 1;
   const rtl = config.rtl ? 1 : 0;
   const o = getOptions('single', seed);
 

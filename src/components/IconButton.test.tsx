@@ -53,8 +53,8 @@ describe('IconButton', () => {
       </IconButton>
     );
     let button = screen.getByRole('button', { name: /save/i });
-    expect(button.className).toContain('bg-transparent');
-    expect(button.className).toContain('text-[#C46345]');
+    expect(button.className).toContain('bg-[#EFE6D8]');
+    expect(button.className).toContain('text-[#3B322C]');
 
     rerender(
       <IconButton variant="ghost" aria-label="Save">

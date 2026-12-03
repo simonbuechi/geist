@@ -148,10 +148,12 @@ export const RoughBackground: React.FC<RoughBackgroundProps> = ({
         hachureAngle,
         hachureGap,
         fillWeight,
-        roughness,
+        roughness: Math.min(roughness, 0.9),
         bowing: 0,
         stroke: strokeColor,
         strokeWidth: effectiveStrokeWidth,
+        disableMultiStroke: true,
+        disableMultiStrokeFill: true,
       };
 
       if (seed !== undefined) {
@@ -171,9 +173,10 @@ export const RoughBackground: React.FC<RoughBackgroundProps> = ({
         const lineStroke = isDark ? (darkBottomLineColor || bottomLineColor) : bottomLineColor;
         const lineOptions: Parameters<typeof rc.line>[4] = {
           stroke: lineStroke,
-          strokeWidth: 1.0,
-          roughness: 1.2,
-          bowing: 0.6,
+          strokeWidth: 0.9,
+          roughness: 0.8,
+          bowing: 0.45,
+          disableMultiStroke: true,
         };
         if (seed !== undefined) {
           lineOptions.seed = seed + 1;

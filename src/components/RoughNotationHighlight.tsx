@@ -43,7 +43,7 @@ export const RoughNotationHighlight: React.FC<RoughNotationHighlightProps> = ({
   const [isPinned, setIsPinned] = useState(false);
 
   const activeColor = theme === 'dark' ? darkColor : color;
-  const effectiveIterations = iterations ?? (type === 'highlight' ? 1 : 2);
+  const effectiveIterations = iterations ?? 1;
 
   // Determine if annotation should be visible
   const isVisible = controlledShow !== undefined
